@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { Student, StudentGoal, GoalType, SessionReport, PlanTask } from '../types/index.js';
-import { toPersianDigits, formatPersianPercentage } from '../utils/persianDate.js';
+import { toPersianDigits } from '../utils/persianDate.js';
 import {
   X,
   User,
@@ -8,14 +8,11 @@ import {
   Eye,
   EyeOff,
   ShieldCheck,
-  Check,
-  Sparkles,
   Edit2,
   Trash2,
   Plus,
   AlertTriangle,
   Award,
-  BookOpen,
 } from 'lucide-react';
 
 interface Props {
@@ -35,7 +32,6 @@ export const StudentProfileModal: React.FC<Props> = ({
   tasks = [],
   reports = [],
   onUpdateGoals,
-  theme = 'dark',
 }) => {
   const [goals, setGoals] = useState<StudentGoal[]>(student.goals || []);
 

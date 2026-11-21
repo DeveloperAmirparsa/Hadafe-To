@@ -3,13 +3,10 @@ import {
   Award,
   Trophy,
   Flame,
-  Clock,
   CheckCircle2,
   Lock,
   Sparkles,
-  ChevronRight,
   Shield,
-  Star,
   Activity,
   HeartPulse,
   Compass,
@@ -77,7 +74,6 @@ export const AchievementsView: React.FC<Props> = ({
 }) => {
   const [achievements, setAchievements] = useState<AchievementItem[]>([]);
   const [badges, setBadges] = useState<BadgeItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
 
   // Claim State & Modal
   const [claimingCode, setClaimingCode] = useState<string | null>(null);
@@ -98,8 +94,6 @@ export const AchievementsView: React.FC<Props> = ({
       if (badgeRes.ok) setBadges(await badgeRes.json());
     } catch {
       // ignore
-    } finally {
-      setLoading(false);
     }
   };
 

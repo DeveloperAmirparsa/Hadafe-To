@@ -1,13 +1,15 @@
-import React from 'react';
-import { Habit, HabitLog } from '../types/index.js';
+import React, { useEffect, useState } from 'react';
+import { DailyRoutineLog, Habit, HabitLog } from '../types/index.js';
 import { toPersianDigits, formatPersianDateTime, getTodayISODate } from '../utils/persianDate.js';
-import { Check, Sparkles, Activity, Moon, Sun, Dumbbell, BookOpen, Clock3, AlertCircle } from 'lucide-react';
+import { Check, Sparkles, Activity, Sun, Dumbbell, BookOpen, Clock3 } from 'lucide-react';
 import { soundManager } from '../utils/audio.js';
 
 interface Props {
   habits: Habit[];
   habitLogs: HabitLog[];
   onToggleHabit: (habitId: string) => Promise<void>;
+  dailyRoutines: DailyRoutineLog[];
+  onSaveDailyRoutine: (routine: Omit<DailyRoutineLog, 'studentId' | 'updatedAt'>) => Promise<void>;
   theme?: 'dark' | 'light';
 }
 
@@ -15,10 +17,25 @@ export const HabitsView: React.FC<Props> = ({
   habits,
   habitLogs,
   onToggleHabit,
+  dailyRoutines,
+  onSaveDailyRoutine,
   theme = 'dark',
 }) => {
   const today = getTodayISODate();
   const todayLogs = habitLogs.filter((log) => log.date === today);
+  const [routineDate, setRoutineDate] = useState(today);
+  const dailyRoutine = dailyRoutines.find((routine) => routine.date === routineDate);
+  const [wakeUpTime, setWakeUpTime] = useState('');
+  const [sleepTime, setSleepTime] = useState('');
+  const [mobileUsageMinutes, setMobileUsageMinutes] = useState<number | ''>('');
+  const [savingRoutine, setSavingRoutine] = useState(false);
+  const [routineMessage, setRoutineMessage] = useState('');
+
+  useEffect(() => {
+    setWakeUpTime(dailyRoutine?.wakeUpTime || '');
+    setSleepTime(dailyRoutine?.sleepTime || '');
+    setMobileUsageMinutes(dailyRoutine?.mobileUsageMinutes ?? '');
+  }, [dailyRoutine?.wakeUpTime, dailyRoutine?.sleepTime, dailyRoutine?.mobileUsageMinutes, routineDate]);
 
   const getHabitLog = (habitId: string): HabitLog | undefined => {
     return todayLogs.find((l) => l.habitId === habitId);
@@ -33,6 +50,25 @@ export const HabitsView: React.FC<Props> = ({
     if (!log || log.status !== 'APPROVED') {
       soundManager.playRewardCoin();
       await onToggleHabit(habitId);
+    }
+  };
+
+  const handleSaveRoutine = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setSavingRoutine(true);
+    setRoutineMessage('');
+    try {
+      await onSaveDailyRoutine({
+        date: routineDate,
+        wakeUpTime,
+        sleepTime,
+        mobileUsageMinutes: mobileUsageMinutes === '' ? undefined : Number(mobileUsageMinutes),
+      });
+      setRoutineMessage('اطلاعات روزانه ذخیره شد.');
+    } catch {
+      setRoutineMessage('ذخیره اطلاعات ناموفق بود. دوباره تلاش کنید.');
+    } finally {
+      setSavingRoutine(false);
     }
   };
 
@@ -89,6 +125,42 @@ export const HabitsView: React.FC<Props> = ({
           )}
         </div>
       </div>
+
+      <form
+        onSubmit={handleSaveRoutine}
+        className={`p-5 sm:p-6 rounded-3xl border space-y-4 ${
+          theme === 'dark' ? 'glass-panel-dark border-indigo-500/20' : 'glass-panel-light border-indigo-200/60'
+        }`}
+      >
+        <div>
+          <h2 className="text-sm font-bold text-slate-100">خلاصه روتین روز انتخاب‌شده</h2>
+          <p className="text-[11px] text-slate-400 mt-1">اطلاعات را برای روز موردنظر ثبت کنید تا در گزارش روزانه و بازه‌ای PDF نمایش داده شود.</p>
+        </div>
+        <label className="block max-w-xs text-xs text-slate-300 space-y-1.5">
+          <span className="block">تاریخ ثبت</span>
+          <input type="date" value={routineDate} max={today} onChange={(event) => setRoutineDate(event.target.value)} className="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2.5 text-white" />
+        </label>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label className="text-xs text-slate-300 space-y-1.5">
+            <span className="block">ساعت بیدار شدن</span>
+            <input type="time" value={wakeUpTime} onChange={(event) => setWakeUpTime(event.target.value)} className="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2.5 text-white" />
+          </label>
+          <label className="text-xs text-slate-300 space-y-1.5">
+            <span className="block">ساعت خوابیدن</span>
+            <input type="time" value={sleepTime} onChange={(event) => setSleepTime(event.target.value)} className="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2.5 text-white" />
+          </label>
+          <label className="text-xs text-slate-300 space-y-1.5">
+            <span className="block">استفاده از موبایل (دقیقه)</span>
+            <input type="number" min="0" max="1440" step="1" value={mobileUsageMinutes} onChange={(event) => setMobileUsageMinutes(event.target.value === '' ? '' : Number(event.target.value))} className="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2.5 text-white" />
+          </label>
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <span role="status" className="text-xs text-emerald-300">{routineMessage}</span>
+          <button type="submit" disabled={savingRoutine} className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold disabled:opacity-50">
+            {savingRoutine ? 'در حال ذخیره...' : 'ذخیره اطلاعات روز'}
+          </button>
+        </div>
+      </form>
 
       {/* Habits Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">

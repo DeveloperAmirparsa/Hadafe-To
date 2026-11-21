@@ -5,10 +5,8 @@ import {
   RotateCcw,
   Coffee,
   CheckCircle2,
-  Clock,
   Volume2,
   VolumeX,
-  Sparkles,
   BookOpen,
 } from 'lucide-react';
 import { PlanTask } from '../types/index.js';
@@ -27,7 +25,6 @@ export const TimerView: React.FC<Props> = ({
   activeTask,
   theme = 'dark',
   onSessionComplete,
-  onOpenReportModal,
   onBackToPlan,
 }) => {
   if (!activeTask || activeTask.isCompleted || activeTask.status === 'COMPLETED') {

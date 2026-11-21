@@ -1,7 +1,7 @@
 /**
  * PDF Engine Types & Data Model
  */
-import { Student, PlanTask, SessionReport, StudentGoal } from '../../types/index.js';
+import { Student, PlanTask, SessionReport, StudentGoal, DailyReportSummary, DailyRoutineLog, HabitLog } from '../../types/index.js';
 
 export interface HabitItem {
   id: string;
@@ -9,6 +9,7 @@ export interface HabitItem {
   category: string;
   completed: boolean;
   completionCount?: number;
+  eligibleDays?: number;
 }
 
 export type ReportPeriod = 'daily' | 'weekly' | 'monthly';
@@ -56,6 +57,9 @@ export interface DailyReportData {
   habits: HabitItem[];
   completedHabitsCount: number;
   totalHabitsCount: number;
+  dailyRoutineLogs: DailyRoutineLog[];
+  dailySummaries: DailyReportSummary[];
+  habitLogs: HabitLog[];
 
   // Gamification & Progress
   focusPointsEarned: number;
@@ -82,6 +86,7 @@ export type PageSectionType =
   | 'PROGRESS_RINGS'
   | 'HABITS_AND_GOALS'
   | 'TIMELINE_OVERVIEW'
+  | 'DAILY_SUMMARIES'
   | 'TASK_CARD_LIST'
   | 'INSIGHTS_SECTION'
   | 'FINAL_SUMMARY';
@@ -97,5 +102,6 @@ export interface PdfPageContent {
   sections: {
     type: PageSectionType;
     tasks?: PlanTask[]; // For TASK_CARD_LIST
+    dailySummaries?: DailyReportSummary[];
   }[];
 }

@@ -53,7 +53,7 @@ async function getPuppeteerBrowser(): Promise<Browser> {
 app.disable('x-powered-by');
 app.set('trust proxy', process.env.TRUST_PROXY === '1' ? 1 : false);
 app.use(express.json({ limit: '25mb' }));
-app.use((req: Request, res: Response, next: NextFunction) => {
+app.use((_req: Request, res: Response, next: NextFunction) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   // Allow rendering inside iframe for AI Studio preview
   res.removeHeader('X-Frame-Options');
@@ -75,7 +75,7 @@ db.ready()
 
 // Healthy only after PostgreSQL data is loaded, so deploys never serve (or write) default data.
 app.get('/health', (_req: Request, res: Response) => (dbReady ? res.status(200).json({ ok: true }) : res.status(503).json({ ok: false })));
-app.use((req: Request, res: Response, next: NextFunction) => {
+app.use((_req: Request, res: Response, next: NextFunction) => {
   if (dbReady) return next();
   res.setHeader('Retry-After', '3');
   return res.status(503).json({ error: 'Service is starting. Try again in a few seconds.' });
@@ -206,7 +206,7 @@ api.post('/auth/logout', (req: Request, res: Response) => {
 api.use(requireAuth);
 
 // 2. Students and goals
-api.get('/students', (req, res) => {
+api.get('/students', (_req, res) => {
   const session = res.locals.session as any;
   if (session.role === 'STUDENT') {
     const own = session.studentId ? db.getStudentById(session.studentId) : null;
@@ -379,7 +379,10 @@ api.post('/reports', requireRole('STUDENT'), (req, res) => {
   if (task.isCompleted || task.status === 'COMPLETED') return res.status(409).json({ error: 'این پارت قبلاً تکمیل شده است.' });
   const tests = Math.max(0, Math.min(100000, Math.round(Number(testsCount) || 0)));
   const completed = isCompleted !== false;
-  const finalActualDuration = Number.isFinite(actualDurationMinutes) && actualDurationMinutes > 0 ? Math.round(Number(actualDurationMinutes)) : task.durationMinutes;
+  const enteredActualDuration = Number.isFinite(actualDurationMinutes) && actualDurationMinutes > 0
+    ? Math.round(Number(actualDurationMinutes))
+    : undefined;
+  const finalActualDuration = enteredActualDuration ?? (completed ? task.durationMinutes : undefined);
   db.updateTask(taskId, { isCompleted: completed, status: completed ? 'COMPLETED' : 'MISSED', actualDurationMinutes: finalActualDuration });
   const totalFP = (completed ? 15 : 0) + tests + 5;
   const report = db.addSessionReport({ studentId, taskId, date: typeof date === 'string' ? date : task.date, courseName: typeof courseName === 'string' ? courseName : task.courseName, isCompleted: completed,
@@ -416,11 +419,11 @@ api.post('/habits/logs/:id/approve', requireRole('COUNSELOR'), (req, res) => { c
 api.post('/habits/logs/:id/reject', requireRole('COUNSELOR'), (req, res) => { const result = db.rejectHabitLog(req.params.id); if (!result.success) return res.status(400).json({ error: 'درخواست معتبر نیست' }); return res.json(result); });
 api.get('/habits/logs', (req, res) => {
   const session = res.locals.session as any;
-  const studentId = typeof req.query.studentId === 'string' ? req.query.studentId : undefined;
+  const requestedStudentId = typeof req.query.studentId === 'string' ? req.query.studentId : undefined;
   const date = typeof req.query.date === 'string' ? req.query.date : undefined;
-  const target = studentId || (session.role === 'STUDENT' ? session.studentId : undefined);
-  if (!target) return res.status(400).json({ error: 'شناسه دانش‌آموز الزامی است' });
-  if (session.role === 'STUDENT' && target !== session.studentId) return res.status(403).json({ error: 'دسترسی غیرمجاز.' });
+  const target = session.role === 'STUDENT' ? session.studentId : requestedStudentId;
+  if (session.role === 'STUDENT' && requestedStudentId && target !== requestedStudentId) return res.status(403).json({ error: 'دسترسی غیرمجاز.' });
+  if (session.role === 'STUDENT' && !target) return res.status(400).json({ error: 'شناسه دانش‌آموز الزامی است' });
   return res.json(date ? db.getHabitLogs(target, date) : db.getAllHabitLogs(target));
 });
 api.post('/habits/toggle', requireRole('STUDENT'), (req, res) => {
@@ -429,6 +432,45 @@ api.post('/habits/toggle', requireRole('STUDENT'), (req, res) => {
   if (studentId !== session.studentId || !habitId || !date) return res.status(403).json({ error: 'دسترسی غیرمجاز.' });
   const result = db.toggleHabitLog(habitId, studentId, date);
   return res.json({ ...result, student: sanitizeStudent(db.getStudentById(studentId)) });
+});
+
+api.get('/daily-routines', (req, res) => {
+  const session = res.locals.session as any;
+  const requestedStudentId = typeof req.query.studentId === 'string' ? req.query.studentId : undefined;
+  const studentId = session.role === 'STUDENT' ? session.studentId : requestedStudentId;
+  if (session.role === 'STUDENT' && !studentId) return res.status(400).json({ error: 'شناسه دانش‌آموز الزامی است' });
+  if (session.role === 'STUDENT' && requestedStudentId && requestedStudentId !== session.studentId) {
+    return res.status(403).json({ error: 'دسترسی غیرمجاز.' });
+  }
+  const startDate = typeof req.query.startDate === 'string' ? req.query.startDate : undefined;
+  const endDate = typeof req.query.endDate === 'string' ? req.query.endDate : undefined;
+  return res.json(db.getDailyRoutines(studentId, startDate, endDate));
+});
+
+api.put('/daily-routines', requireRole('STUDENT'), (req, res) => {
+  const session = res.locals.session as any;
+  const { date, wakeUpTime, sleepTime, mobileUsageMinutes } = req.body || {};
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return res.status(400).json({ error: 'تاریخ نامعتبر است' });
+  }
+  const isTime = (value: unknown) => value === '' || value == null || (typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value));
+  if (!isTime(wakeUpTime) || !isTime(sleepTime)) {
+    return res.status(400).json({ error: 'ساعت خواب یا بیداری نامعتبر است' });
+  }
+  const mobileMinutes = mobileUsageMinutes == null || mobileUsageMinutes === ''
+    ? undefined
+    : Number(mobileUsageMinutes);
+  if (mobileMinutes !== undefined && (!Number.isInteger(mobileMinutes) || mobileMinutes < 0 || mobileMinutes > 1440)) {
+    return res.status(400).json({ error: 'مدت استفاده از موبایل باید بین ۰ تا ۱۴۴۰ دقیقه باشد' });
+  }
+  const routine = db.saveDailyRoutine({
+    studentId: session.studentId,
+    date,
+    wakeUpTime: typeof wakeUpTime === 'string' && wakeUpTime ? wakeUpTime : undefined,
+    sleepTime: typeof sleepTime === 'string' && sleepTime ? sleepTime : undefined,
+    mobileUsageMinutes: mobileMinutes,
+  });
+  return res.json(routine);
 });
 
 // 6. Transactions

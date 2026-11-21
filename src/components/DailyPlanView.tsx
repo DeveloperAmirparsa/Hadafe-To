@@ -7,15 +7,11 @@ import {
   ArrowDown,
   Play,
   CheckCircle2,
-  Coffee,
   BookOpen,
   FileText,
   Radio,
   Sparkles,
-  Flame,
   Check,
-  ChevronLeft,
-  AlertCircle,
 } from 'lucide-react';
 
 interface Props {
@@ -62,7 +58,6 @@ export const DailyPlanView: React.FC<Props> = ({
   const totalTasks = visibleTasks.length;
   const completionPercentage = totalTasks > 0 ? Math.round((completedCount / totalTasks) * 100) : 0;
 
-  const totalPlannedMinutes = visibleTasks.reduce((acc, t) => acc + (t.durationMinutes || 0), 0);
   const totalActualMinutes = visibleTasks
     .filter((t) => t.isCompleted)
     .reduce((acc, t) => acc + (t.actualDurationMinutes || t.durationMinutes || 0), 0);

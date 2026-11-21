@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, CheckCircle, Sparkles, HelpCircle, AlertCircle } from 'lucide-react';
+import { X, CheckCircle, AlertCircle } from 'lucide-react';
 import { PlanTask, TestResultData } from '../types/index.js';
 import { toPersianDigits, formatPersianPercentage } from '../utils/persianDate.js';
 import { soundManager } from '../utils/audio.js';
@@ -193,27 +193,24 @@ export const SessionReportModal: React.FC<Props> = ({
               </div>
             </div>
 
-            {/* Actual Duration Input - only when completed */}
-            {isCompleted && (
-              <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-white/5">
-                <label className="block text-slate-300 font-medium mb-2 flex items-center gap-2">
-                  <span>زمان واقعی مطالعه (دقیقه):</span>
-                  <span className="text-[11px] text-slate-500 font-mono">پیش‌فرض: {task.durationMinutes} دقیقه</span>
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max="600"
-                  value={actualDurationMinutes}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setActualDurationMinutes(val === '' ? '' : Math.max(1, Math.min(600, parseInt(val) || 1)));
-                  }}
-                  placeholder={`پیش‌فرض: ${task.durationMinutes}`}
-                  className="w-full py-2 px-3 rounded-xl bg-slate-900 border border-white/10 text-slate-200 placeholder:text-slate-500 focus:border-purple-500 focus:outline-none font-mono text-center"
-                />
-              </div>
-            )}
+            <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-white/5">
+              <label className="block text-slate-300 font-medium mb-2 flex items-center gap-2">
+                <span>زمان واقعی مطالعه (دقیقه):</span>
+                <span className="text-[11px] text-slate-500 font-mono">برنامه‌ریزی: {task.durationMinutes} دقیقه</span>
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="600"
+                value={actualDurationMinutes}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setActualDurationMinutes(val === '' ? '' : Math.max(1, Math.min(600, parseInt(val) || 1)));
+                }}
+                placeholder={`پیش‌فرض: ${task.durationMinutes}`}
+                className="w-full py-2 px-3 rounded-xl bg-slate-900 border border-white/10 text-slate-200 placeholder:text-slate-500 focus:border-purple-500 focus:outline-none font-mono text-center"
+              />
+            </div>
 
             {/* 2. Sliders: Satisfaction, Focus, Difficulty */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-3.5 rounded-2xl bg-slate-800/40 border border-white/5">

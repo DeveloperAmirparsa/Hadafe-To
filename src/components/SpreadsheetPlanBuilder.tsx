@@ -10,7 +10,6 @@ import {
   getPersianWeekDays,
   calculateEndTime,
   PersianWeekDay,
-  PERSIAN_WEEKDAYS,
 } from '../utils/persianDate.js';
 import {
   CalendarDays,
@@ -22,17 +21,13 @@ import {
   ChevronLeft,
   Copy,
   Sparkles,
-  ZoomIn,
-  ZoomOut,
   Coffee,
-  BookOpen,
   CheckCircle2,
   FileSpreadsheet,
   Layers,
   ArrowRight,
   Check,
   X,
-  RotateCcw,
   Download,
 } from 'lucide-react';
 import { soundManager } from '../utils/audio.js';

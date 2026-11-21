@@ -14,6 +14,7 @@ import {
   PdfTaskCard,
   PdfInsightsSection,
   PdfFinalSummary,
+  PdfDailySummaryCards,
 } from './PdfComponents.js';
 
 interface Props {
@@ -54,6 +55,9 @@ export const DailyReportPdfDocument: React.FC<Props> = ({ data, containerRef }) 
 
               case 'TIMELINE_OVERVIEW':
                 return <PdfTimelineTable key={sIdx} data={data} />;
+
+              case 'DAILY_SUMMARIES':
+                return <PdfDailySummaryCards key={sIdx} data={data} summaries={section.dailySummaries} />;
 
               case 'HABITS_AND_GOALS':
                 return <PdfHabitsAndGoals key={sIdx} data={data} />;

@@ -11,6 +11,7 @@ import {
   Habit,
   HabitLog,
   FocusPointTransaction,
+  DailyRoutineLog,
 } from '../types/index.js';
 import {
   getPersianMonthRange,
@@ -29,8 +30,6 @@ import {
   FileDown,
   X,
   Calendar,
-  CheckCircle2,
-  Clock,
   ChevronRight,
   ChevronLeft,
   Sparkles,
@@ -48,6 +47,7 @@ interface Props {
   habits?: Habit[];
   habitLogs?: HabitLog[];
   transactions?: FocusPointTransaction[];
+  dailyRoutines?: DailyRoutineLog[];
   initialDate?: string;
   theme?: 'dark' | 'light';
 }
@@ -78,6 +78,7 @@ export const DailyReportPdfModal: React.FC<Props> = ({
   habits = [],
   habitLogs = [],
   transactions = [],
+  dailyRoutines = [],
   initialDate,
   theme = 'dark',
 }) => {
@@ -123,7 +124,8 @@ export const DailyReportPdfModal: React.FC<Props> = ({
       reports,
       habits,
       habitLogs,
-      transactions
+      transactions,
+      dailyRoutines
     );
   }, [
     student,
@@ -135,6 +137,7 @@ export const DailyReportPdfModal: React.FC<Props> = ({
     habits,
     habitLogs,
     transactions,
+    dailyRoutines,
   ]);
 
   if (!isOpen) return null;

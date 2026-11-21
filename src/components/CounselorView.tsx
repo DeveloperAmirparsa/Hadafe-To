@@ -10,9 +10,8 @@ import {
   Reward,
   FocusPointTransaction,
   SystemSettings,
-  ActivityType,
-  TestMode,
   HabitLog,
+  DailyRoutineLog,
   StudentRewardClaim,
   TournamentLeaderboardItem,
   BadgeItem,
@@ -24,7 +23,7 @@ import {
   CounselorBadgeGrant,
   RarityType,
 } from '../types/index.js';
-import { toPersianDigits, getTodayISODate, formatPersianPercentage, formatPersianDateTime } from '../utils/persianDate.js';
+import { toPersianDigits, formatPersianPercentage, formatPersianDateTime } from '../utils/persianDate.js';
 import {
   Users,
   CalendarPlus,
@@ -35,16 +34,13 @@ import {
   Settings,
   UserPlus,
   Flame,
-  AlertTriangle,
   Plus,
   Trash2,
   Edit2,
   Check,
   X,
-  ShieldAlert,
   Sparkles,
   Clock,
-  Clock3,
   CalendarDays,
   BellRing,
   Trophy,
@@ -55,7 +51,6 @@ import {
   Tag,
   ShieldCheck,
   RefreshCw,
-  Eye,
   Shield,
   Package,
   Target,
@@ -67,6 +62,8 @@ interface Props {
   tasks: PlanTask[];
   reports: SessionReport[];
   habits: Habit[];
+  habitLogs: HabitLog[];
+  dailyRoutines: DailyRoutineLog[];
   rewards: Reward[];
   transactions: FocusPointTransaction[];
   settings: SystemSettings;
@@ -101,6 +98,8 @@ export const CounselorView: React.FC<Props> = ({
   tasks,
   reports,
   habits,
+  habitLogs,
+  dailyRoutines,
   rewards,
   transactions,
   settings,
@@ -184,15 +183,6 @@ export const CounselorView: React.FC<Props> = ({
   const [editPhone, setEditPhone] = useState('');
   const [editCity, setEditCity] = useState('');
   const [editNotes, setEditNotes] = useState('');
-
-  // Plan Builder Form
-  const [planDate, setPlanDate] = useState(getTodayISODate());
-  const [courseName, setCourseName] = useState('');
-  const [activityType, setActivityType] = useState<ActivityType>('مطالعه');
-  const [testMode, setTestMode] = useState<TestMode>('آموزشی');
-  const [minTests, setMinTests] = useState(30);
-  const [durationMinutes, setDurationMinutes] = useState(75);
-  const [isRest, setIsRest] = useState(false);
 
   // Adjust FP / Penalty Form
   const [fpAmount, setFpAmount] = useState<number>(50);
@@ -1040,54 +1030,6 @@ export const CounselorView: React.FC<Props> = ({
     }
   };
 
-  const handleCreateTask = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedStudentId || !courseName) {
-      showBanner('نام درس و دانش‌آموز الزامی است.', 'error');
-      return;
-    }
-
-    try {
-      const res = await fetch('/api/tasks', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          studentId: selectedStudentId,
-          date: planDate,
-          courseName,
-          activityType,
-          testMode,
-          minTests: testMode !== 'ندارد' ? minTests : 0,
-          durationMinutes,
-          isRest,
-        }),
-      });
-      if (res.ok) {
-        showBanner('پارت مطالعه به برنامه اضافه شد.');
-        setCourseName('');
-        await onRefreshData();
-      }
-    } catch {
-      showBanner('خطا در ایجاد پارت', 'error');
-    }
-  };
-
-  const handleDeleteTask = async (taskId: string) => {
-    try {
-      const res = await fetch(`/api/tasks/${taskId}`, {
-        method: 'DELETE',        headers: {},
-      });
-      if (res.ok) {
-        showBanner('پارت از برنامه حذف گردید.');
-        await onRefreshData();
-      }
-    } catch {
-      showBanner('خطا در حذف پارت', 'error');
-    }
-  };
-
   const handleCreateReward = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!rewardTitle) return;
@@ -1117,10 +1059,6 @@ export const CounselorView: React.FC<Props> = ({
   };
 
   const selectedStudent = students.find((s) => s.id === selectedStudentId) || students[0];
-  const selectedStudentTasks = tasks.filter(
-    (t) => t.studentId === selectedStudentId && t.date === planDate
-  );
-
   const totalPendingCount = pendingHabits.length + pendingRewards.length;
 
   return (
@@ -1667,6 +1605,8 @@ export const CounselorView: React.FC<Props> = ({
               tasks={tasks}
               reports={reports}
               habits={habits}
+              habitLogs={habitLogs}
+              dailyRoutines={dailyRoutines}
               transactions={transactions}
               theme={theme}
               isCounselor={true}

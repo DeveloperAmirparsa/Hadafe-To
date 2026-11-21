@@ -129,6 +129,26 @@ export interface HabitLog {
   reviewedAt?: string;
 }
 
+export interface DailyRoutineLog {
+  studentId: string;
+  date: string;
+  wakeUpTime?: string;
+  sleepTime?: string;
+  mobileUsageMinutes?: number;
+  updatedAt: string;
+}
+
+export interface DailyReportSummary {
+  date: string;
+  dateLabel: string;
+  actualStudyMinutes: number;
+  completedTasks: number;
+  totalTasks: number;
+  completedHabits: number;
+  totalHabits: number;
+  routine?: DailyRoutineLog;
+}
+
 export type FPTransactionType = 
   | 'TEST'
   | 'PART'

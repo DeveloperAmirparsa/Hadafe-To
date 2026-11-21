@@ -483,7 +483,7 @@ export const PdfTimelineTable: React.FC<{ data: DailyReportData }> = ({ data }) 
             <th style={{ padding: '4px 6px' }}>درس و مبحث</th>
             <th style={{ padding: '4px 6px', width: '70px' }}>نوع فعالیت</th>
             <th style={{ padding: '4px 6px', width: '80px' }}>ساعت اجرا</th>
-            <th style={{ padding: '4px 6px', width: '85px' }}>مدت زمان</th>
+            <th style={{ padding: '4px 6px', width: '100px' }}>برنامه / واقعی</th>
             <th style={{ padding: '4px 6px', width: '75px', textAlign: 'center' }}>وضعیت</th>
           </tr>
         </thead>
@@ -523,7 +523,11 @@ export const PdfTimelineTable: React.FC<{ data: DailyReportData }> = ({ data }) 
                   {t.startTime ? `${toPersianDigits(t.startTime)} - ${toPersianDigits(t.endTime || '')}` : '—'}
                 </td>
                 <td style={{ padding: '5px 6px', color: '#94a3b8' }}>
-                  {formatPersianTime(data.reportsByTaskId[t.id]?.actualDurationMinutes ?? t.actualDurationMinutes ?? t.durationMinutes)}
+                  {formatPersianTime(t.durationMinutes)} / {typeof data.reportsByTaskId[t.id]?.actualDurationMinutes === 'number'
+                    ? formatPersianTime(data.reportsByTaskId[t.id].actualDurationMinutes!)
+                    : typeof t.actualDurationMinutes === 'number'
+                    ? formatPersianTime(t.actualDurationMinutes)
+                    : '—'}
                 </td>
                 <td style={{ padding: '5px 6px', textAlign: 'center' }}>
                   <span
@@ -553,6 +557,54 @@ export const PdfTimelineTable: React.FC<{ data: DailyReportData }> = ({ data }) 
     </div>
   );
 };
+
+export const PdfDailySummaryCards: React.FC<{
+  data: DailyReportData;
+  summaries?: DailyReportData['dailySummaries'];
+}> = ({ data, summaries = data.dailySummaries }) => (
+  <div
+    style={{
+      backgroundColor: 'rgba(15, 23, 42, 0.75)',
+      border: '1px solid rgba(255, 255, 255, 0.08)',
+      borderRadius: '12px',
+      padding: '10px 12px',
+    }}
+  >
+    <div style={{ fontSize: '12px', fontWeight: 700, color: '#f1f5f9', marginBottom: '7px' }}>
+      خلاصه روزهای {data.reportPeriod === 'daily' ? 'گزارش' : 'بازه گزارش'}
+    </div>
+    {summaries.length === 0 ? (
+      <div style={{ fontSize: '10px', color: '#94a3b8' }}>خلاصه روزانه‌ای برای این بازه وجود ندارد.</div>
+    ) : (
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9.5px' }}>
+        <thead>
+          <tr style={{ color: '#94a3b8', textAlign: 'right', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+            <th style={{ padding: '4px' }}>روز</th>
+            <th style={{ padding: '4px' }}>مطالعه واقعی</th>
+            <th style={{ padding: '4px' }}>پارت</th>
+            <th style={{ padding: '4px' }}>عادت</th>
+            <th style={{ padding: '4px' }}>بیداری</th>
+            <th style={{ padding: '4px' }}>خواب</th>
+            <th style={{ padding: '4px' }}>موبایل</th>
+          </tr>
+        </thead>
+        <tbody>
+          {summaries.map((day) => (
+            <tr key={day.date} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)', color: '#e2e8f0' }}>
+              <td style={{ padding: '4px', whiteSpace: 'nowrap' }}>{day.dateLabel}</td>
+              <td style={{ padding: '4px', color: '#34d399' }}>{formatPersianTime(day.actualStudyMinutes)}</td>
+              <td style={{ padding: '4px' }}>{toPersianDigits(day.completedTasks)} از {toPersianDigits(day.totalTasks)}</td>
+              <td style={{ padding: '4px' }}>{toPersianDigits(day.completedHabits)} از {toPersianDigits(day.totalHabits)}</td>
+              <td style={{ padding: '4px' }}>{day.routine?.wakeUpTime ? toPersianDigits(day.routine.wakeUpTime) : '—'}</td>
+              <td style={{ padding: '4px' }}>{day.routine?.sleepTime ? toPersianDigits(day.routine.sleepTime) : '—'}</td>
+              <td style={{ padding: '4px' }}>{day.routine?.mobileUsageMinutes != null ? formatPersianTime(day.routine.mobileUsageMinutes) : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </div>
+);
 
 export const PdfHabitsAndGoals: React.FC<{ data: DailyReportData }> = ({ data }) => {
   const periodName = data.reportPeriod === 'daily' ? 'روزانه' : 'بازه';
@@ -599,7 +651,7 @@ export const PdfHabitsAndGoals: React.FC<{ data: DailyReportData }> = ({ data })
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-            {data.habits.slice(0, 4).map((h) => {
+            {data.habits.map((h) => {
               const completionCount = h.completionCount ?? Number(h.completed);
               const hasCompletion = completionCount > 0;
               return (
@@ -623,7 +675,7 @@ export const PdfHabitsAndGoals: React.FC<{ data: DailyReportData }> = ({ data })
                   >
                     {data.reportPeriod === 'daily'
                       ? h.completed ? '✓' : '✕'
-                      : `${toPersianDigits(completionCount)} از ${toPersianDigits(data.periodDayCount)} روز`}
+                      : `${toPersianDigits(completionCount)} از ${toPersianDigits(h.eligibleDays ?? data.periodDayCount)} روز`}
                   </span>
                 </div>
               );
@@ -823,7 +875,11 @@ export const PdfTaskCard: React.FC<{
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span style={{ fontSize: '10px', color: '#94a3b8' }}>
             برنامه‌ریزی: {formatPersianTime(task.durationMinutes)}
-            {report?.actualDurationMinutes ? ` | اجرا: ${formatPersianTime(report.actualDurationMinutes)}` : task.actualDurationMinutes ? ` | اجرا: ${formatPersianTime(task.actualDurationMinutes)}` : ''}
+            {' | واقعی: '}{typeof report?.actualDurationMinutes === 'number'
+              ? formatPersianTime(report.actualDurationMinutes)
+              : typeof task.actualDurationMinutes === 'number'
+              ? formatPersianTime(task.actualDurationMinutes)
+              : 'ثبت نشده'}
           </span>
 
           <span

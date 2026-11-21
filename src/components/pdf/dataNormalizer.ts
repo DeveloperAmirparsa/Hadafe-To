@@ -9,6 +9,8 @@ import {
   Habit,
   HabitLog,
   FocusPointTransaction,
+  DailyRoutineLog,
+  DailyReportSummary,
 } from '../../types/index.js';
 import { formatIsoToJalaliDetails, formatPersianTime, toPersianDigits } from '../../utils/persianDate.js';
 import { DailyReportData, HabitItem, ReportPeriod } from './types.js';
@@ -26,7 +28,8 @@ export function normalizeDailyReportData(
   allReports: SessionReport[],
   allHabits: Habit[] = [],
   allHabitLogs: HabitLog[] = [],
-  allTransactions: FocusPointTransaction[] = []
+  allTransactions: FocusPointTransaction[] = [],
+  allDailyRoutines: DailyRoutineLog[] = []
 ): DailyReportData {
   const jalali = formatIsoToJalaliDetails(date);
 
@@ -91,12 +94,12 @@ export function normalizeDailyReportData(
     0
   );
   const actualStudyMinutes = dayTasks.reduce((acc, t) => {
-    if (!t.isCompleted) return acc;
-    // Use report's actualDurationMinutes if available, otherwise task's actualDurationMinutes, otherwise planned duration
+    // Count entered time even when the student marked the task incomplete.
     const report = reportsByTaskId[t.id];
     const reportActualDuration = report?.actualDurationMinutes;
     const taskActualDuration = t.actualDurationMinutes;
-    return acc + (reportActualDuration ?? taskActualDuration ?? (t.durationMinutes || 0));
+    const actualDuration = reportActualDuration ?? taskActualDuration;
+    return acc + (actualDuration ?? (t.isCompleted ? t.durationMinutes || 0 : 0));
   }, 0);
 
   const dailyGoalMinutes = student.dailyStudyGoalMinutes || 0;
@@ -187,7 +190,7 @@ export function normalizeDailyReportData(
   );
   const logsByHabitId = new Map(studentDayLogs.map((l) => [l.habitId, l]));
 
-  const activeHabits = allHabits.filter((h) => h.active);
+  const activeHabits = allHabits.filter((h) => h.active && h.createdAt.slice(0, 10) <= date);
   const habitsList: HabitItem[] = activeHabits.map((h) => {
     const log = logsByHabitId.get(h.id);
     return {
@@ -199,6 +202,19 @@ export function normalizeDailyReportData(
   });
 
   const completedHabitsCount = habitsList.filter((h) => h.completed).length;
+  const dailyRoutineLogs = allDailyRoutines.filter(
+    (routine) => routine.studentId === student.id && routine.date === date
+  );
+  const dailySummaries: DailyReportSummary[] = [{
+    date,
+    dateLabel: jalali.jalaliFormatted,
+    actualStudyMinutes,
+    completedTasks: completedTasks.length,
+    totalTasks: dayTasks.length,
+    completedHabits: completedHabitsCount,
+    totalHabits: habitsList.length,
+    routine: dailyRoutineLogs[0],
+  }];
 
   // 8. Focus Points earned on this date
   const dayTx = allTransactions.filter(
@@ -305,6 +321,9 @@ export function normalizeDailyReportData(
     habits: habitsList,
     completedHabitsCount,
     totalHabitsCount: habitsList.length,
+    dailyRoutineLogs,
+    dailySummaries,
+    habitLogs: studentDayLogs,
     focusPointsEarned,
     totalFocusPoints: student.focusPoints || 0,
     streak: student.streak || 0,
@@ -324,7 +343,8 @@ export function normalizeReportPeriodData(
   allReports: SessionReport[],
   allHabits: Habit[] = [],
   allHabitLogs: HabitLog[] = [],
-  allTransactions: FocusPointTransaction[] = []
+  allTransactions: FocusPointTransaction[] = [],
+  allDailyRoutines: DailyRoutineLog[] = []
 ): DailyReportData {
   const start = new Date(`${startDate}T00:00:00`);
   const end = new Date(`${endDate}T00:00:00`);
@@ -341,7 +361,8 @@ export function normalizeReportPeriodData(
       allReports,
       allHabits,
       allHabitLogs,
-      allTransactions
+      allTransactions,
+      allDailyRoutines
     )
   );
   const firstDay = dailyData[0];
@@ -353,7 +374,8 @@ export function normalizeReportPeriodData(
       allReports,
       allHabits,
       allHabitLogs,
-      allTransactions
+      allTransactions,
+      allDailyRoutines
     );
   }
   if (reportPeriod === 'daily') return firstDay;
@@ -371,12 +393,11 @@ export function normalizeReportPeriodData(
   const sessionReports = [...reportMap.values()];
   const plannedStudyMinutes = tasks.reduce((sum, task) => sum + (task.durationMinutes || 0), 0);
   const actualStudyMinutes = tasks.reduce((sum, task) => {
-    if (!task.isCompleted) return sum;
-    // Use report's actualDurationMinutes if available, otherwise task's actualDurationMinutes, otherwise planned duration
-    const report = reportMap.get(task.id);
+    const report = reportsByTaskId[task.id];
     const reportActualDuration = report?.actualDurationMinutes;
     const taskActualDuration = task.actualDurationMinutes;
-    return sum + (reportActualDuration ?? taskActualDuration ?? (task.durationMinutes || 0));
+    const actualDuration = reportActualDuration ?? taskActualDuration;
+    return sum + (actualDuration ?? (task.isCompleted ? task.durationMinutes || 0 : 0));
   }, 0);
   const dailyGoalMinutes = (student.dailyStudyGoalMinutes || 0) * days.length;
   const dailyGoalProgressPct = dailyGoalMinutes > 0
@@ -417,21 +438,30 @@ export function normalizeReportPeriodData(
   const averageSatisfaction = averageOf((report) => report.satisfaction);
   const averageDifficulty = averageOf((report) => report.difficulty);
 
-  const habitCounts = new Map<string, { habit: HabitItem; completionCount: number }>();
+  const habitCounts = new Map<string, { habit: HabitItem; completionCount: number; eligibleDays: number }>();
   for (const day of dailyData) {
     for (const habit of day.habits) {
-      const current = habitCounts.get(habit.id) || { habit, completionCount: 0 };
+      const current = habitCounts.get(habit.id) || { habit, completionCount: 0, eligibleDays: 0 };
+      current.eligibleDays++;
       if (habit.completed) current.completionCount++;
       habitCounts.set(habit.id, current);
     }
   }
-  const habits: HabitItem[] = [...habitCounts.values()].map(({ habit, completionCount }) => ({
+  const habits: HabitItem[] = [...habitCounts.values()].map(({ habit, completionCount, eligibleDays }) => ({
     ...habit,
-    completed: completionCount === days.length,
+    completed: completionCount === eligibleDays,
     completionCount,
+    eligibleDays,
   }));
   const completedHabitsCount = dailyData.reduce((sum, day) => sum + day.completedHabitsCount, 0);
   const totalHabitsCount = dailyData.reduce((sum, day) => sum + day.totalHabitsCount, 0);
+  const dailySummaries = dailyData.map((day) => day.dailySummaries[0]);
+  const dailyRoutineLogs = allDailyRoutines.filter(
+    (routine) => routine.studentId === student.id && routine.date >= startDate && routine.date <= endDate
+  );
+  const habitLogs = allHabitLogs.filter(
+    (log) => log.studentId === student.id && log.date >= startDate && log.date <= endDate
+  );
   const focusPointsEarned = dailyData.reduce((sum, day) => sum + day.focusPointsEarned, 0);
   const notes = sessionReports
     .map((report) => report.reflectionNote?.trim())
@@ -446,7 +476,6 @@ export function normalizeReportPeriodData(
   const periodLabel = reportPeriod === 'weekly'
     ? `${startDetails.jalaliFormatted} تا ${endDetails.jalaliFormatted}`
     : `${monthName} ${toPersianDigits(startDetails.jalaliYear)}`;
-  const periodTitle = `گزارش عملکرد ${periodName}`;
   const strengths: string[] = [];
   const areasForAttention: string[] = [];
 
@@ -510,10 +539,12 @@ export function normalizeReportPeriodData(
     habits,
     completedHabitsCount,
     totalHabitsCount,
+    dailyRoutineLogs,
+    dailySummaries,
+    habitLogs,
     focusPointsEarned,
     notes,
     strengths,
     areasForAttention,
   };
 }
-

@@ -7,7 +7,6 @@ import {
   Moon,
   Volume2,
   VolumeX,
-  User,
   Shield,
   LogOut,
   Calendar,
@@ -16,7 +15,6 @@ import {
   Trophy,
   BarChart2,
   FileText,
-  ChevronDown,
 } from 'lucide-react';
 import { soundManager } from '../utils/audio.js';
 

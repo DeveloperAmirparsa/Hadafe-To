@@ -128,7 +128,8 @@ export function computePagination(data: DailyReportData): PaginationResult {
   const summaryTitle = `جمع‌بندی تحلیلی و بازخورد ${periodLabel}`;
 
   const hasTasks = data.tasks.length > 0;
-  const isSuperCompact = data.tasks.length <= 2 && data.notes.length <= 1;
+  const isSuperCompact =
+    data.reportPeriod === 'daily' && data.tasks.length <= 1 && data.notes.length <= 1;
 
   if (isSuperCompact) {
     // Single Page Layout: Fits all overview, compact tasks, habits, and summary
@@ -140,6 +141,7 @@ export function computePagination(data: DailyReportData): PaginationResult {
         { type: 'KPI_GRID' },
         { type: 'PROGRESS_RINGS' },
         { type: 'HABITS_AND_GOALS' },
+        { type: 'DAILY_SUMMARIES' },
         ...(hasTasks ? [{ type: 'TASK_CARD_LIST' as const, tasks: data.tasks }] : []),
         { type: 'INSIGHTS_SECTION' },
         { type: 'FINAL_SUMMARY' },
@@ -166,11 +168,22 @@ export function computePagination(data: DailyReportData): PaginationResult {
     ],
   });
 
+  if (data.reportPeriod !== 'daily') {
+    for (let index = 0; index < data.dailySummaries.length; index += 7) {
+      const dailySummaries = data.dailySummaries.slice(index, index + 7);
+      pages.push({
+        pageNumber: pages.length + 1,
+        pageTitle: `خلاصه روزهای ${periodLabel} (${index + 1} تا ${index + dailySummaries.length})`,
+        sections: [{ type: 'DAILY_SUMMARIES', dailySummaries }],
+      });
+    }
+  }
+
   // Pages 2+: Detailed Task Reports paginated dynamically as atomic blocks
   if (hasTasks) {
     let currentPageTasks: PlanTask[] = [];
     let currentHeight = 0;
-    let pageIndex = 2;
+    let pageIndex = pages.length + 1;
 
     for (let i = 0; i < data.tasks.length; i++) {
       const task = data.tasks[i];
@@ -197,7 +210,8 @@ export function computePagination(data: DailyReportData): PaginationResult {
     }
 
     // Now check if Insights & Final Summary can fit on the last page of tasks
-    const summaryNeededHeight = calculateInsightsHeight(data) + calculateFinalSummaryHeight() + 10;
+    const dailySummaryHeight = data.reportPeriod === 'daily' ? 140 : 0;
+    const summaryNeededHeight = calculateInsightsHeight(data) + calculateFinalSummaryHeight() + dailySummaryHeight + 10;
 
     if (currentHeight + summaryNeededHeight <= PAGE_2_CONTENT_BUDGET) {
       // Append right on the current page to eliminate empty pages
@@ -206,6 +220,7 @@ export function computePagination(data: DailyReportData): PaginationResult {
         pageTitle: pageIndex === 2 ? `جزئیات پارت‌ها و جمع‌بندی ${periodLabel}` : `جزئیات پارت‌های مطالعه (بخش ${pageIndex - 1})`,
         sections: [
           { type: 'TASK_CARD_LIST', tasks: currentPageTasks },
+          ...(data.reportPeriod === 'daily' ? [{ type: 'DAILY_SUMMARIES' as const }] : []),
           { type: 'INSIGHTS_SECTION' },
           { type: 'FINAL_SUMMARY' },
         ],
@@ -224,6 +239,7 @@ export function computePagination(data: DailyReportData): PaginationResult {
         pageNumber: pageIndex,
         pageTitle: summaryTitle,
         sections: [
+          ...(data.reportPeriod === 'daily' ? [{ type: 'DAILY_SUMMARIES' as const }] : []),
           { type: 'INSIGHTS_SECTION' },
           { type: 'FINAL_SUMMARY' },
         ],
@@ -232,9 +248,10 @@ export function computePagination(data: DailyReportData): PaginationResult {
   } else {
     // No tasks at all: Page 2 gets insights & summary
     pages.push({
-      pageNumber: 2,
+      pageNumber: pages.length + 1,
       pageTitle: summaryTitle,
       sections: [
+        ...(data.reportPeriod === 'daily' ? [{ type: 'DAILY_SUMMARIES' as const }] : []),
         { type: 'INSIGHTS_SECTION' },
         { type: 'FINAL_SUMMARY' },
       ],

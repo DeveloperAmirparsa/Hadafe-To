@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sparkles, Trophy, Flame, CheckCircle, ArrowLeft } from 'lucide-react';
+import { Sparkles, Trophy, Flame, CheckCircle } from 'lucide-react';
 import { toPersianDigits } from '../utils/persianDate.js';
 import { soundManager } from '../utils/audio.js';
 

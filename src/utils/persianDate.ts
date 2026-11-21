@@ -226,7 +226,7 @@ export function getPersianWeekDays(referenceDate: Date = new Date(), weekOffset:
     const day = String(current.getDate()).padStart(2, '0');
     const isoDate = `${year}-${month}-${day}`;
 
-    const [jy, jm, jd] = gregorianToJalali(year, current.getMonth() + 1, current.getDate());
+    const [, jm, jd] = gregorianToJalali(year, current.getMonth() + 1, current.getDate());
 
     weekDays.push({
       dayName: PERSIAN_WEEKDAYS[i],
@@ -296,4 +296,3 @@ export function getPersianMonthRange(referenceDate: Date = new Date()): PersianM
     monthName: PERSIAN_MONTHS[jalaliMonth - 1],
   };
 }
-

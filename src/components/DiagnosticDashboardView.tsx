@@ -7,10 +7,8 @@ import {
   CheckCircle2,
   Flame,
   Activity,
-  TrendingUp,
   Percent,
   Sparkles,
-  HelpCircle,
 } from 'lucide-react';
 
 interface Props {

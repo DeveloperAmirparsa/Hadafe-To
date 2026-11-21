@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, User, Sparkles, Sun, Moon, ArrowLeft } from 'lucide-react';
+import { Lock, User, Sun, Moon, ArrowLeft } from 'lucide-react';
 import { FooterBar } from './FooterBar.js';
 
 interface Props {

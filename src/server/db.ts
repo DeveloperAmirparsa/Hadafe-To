@@ -9,6 +9,7 @@ import type {
   SessionReport,
   Habit,
   HabitLog,
+  DailyRoutineLog,
   FocusPointTransaction,
   Reward,
   StudentRewardClaim,
@@ -30,6 +31,7 @@ interface DatabaseSchema {
   sessionReports: SessionReport[];
   habits: Habit[];
   habitLogs: HabitLog[];
+  dailyRoutines: DailyRoutineLog[];
   transactions: FocusPointTransaction[];
   rewards: Reward[];
   rewardClaims: StudentRewardClaim[];
@@ -495,6 +497,7 @@ function getInitialData(): DatabaseSchema {
     sessionReports,
     habits,
     habitLogs,
+    dailyRoutines: [],
     transactions,
     rewards,
     rewardClaims,
@@ -516,6 +519,7 @@ function getEmptyProductionData(): DatabaseSchema {
     sessionReports: [],
     habits: [],
     habitLogs: [],
+    dailyRoutines: [],
     transactions: [],
     rewards: [],
     rewardClaims: [],
@@ -580,6 +584,7 @@ class Database {
     if (!this.data.storeProducts) this.data.storeProducts = defaults.storeProducts;
     if (!this.data.inventory) this.data.inventory = defaults.inventory;
     if (!this.data.counselorBadgeGrants) this.data.counselorBadgeGrants = [];
+    if (!this.data.dailyRoutines) this.data.dailyRoutines = [];
 
     if (this.usePostgres) {
       try {
@@ -673,6 +678,7 @@ class Database {
       if (!this.data.storeProducts) this.data.storeProducts = defaults.storeProducts;
       if (!this.data.inventory) this.data.inventory = defaults.inventory;
       if (!this.data.counselorBadgeGrants) this.data.counselorBadgeGrants = [];
+      if (!this.data.dailyRoutines) this.data.dailyRoutines = [];
     } else {
       // A fresh Render database starts empty in production unless explicitly
       // requested to use the bundled demo seed.
@@ -1199,6 +1205,27 @@ class Database {
 
   public getAllHabitLogs(studentId?: string): HabitLog[] {
     return studentId ? this.data.habitLogs.filter((log) => log.studentId === studentId) : this.data.habitLogs;
+  }
+
+  public getDailyRoutines(studentId?: string, startDate?: string, endDate?: string): DailyRoutineLog[] {
+    return this.data.dailyRoutines.filter((routine) =>
+      (!studentId || routine.studentId === studentId) &&
+      (!startDate || routine.date >= startDate) &&
+      (!endDate || routine.date <= endDate)
+    );
+  }
+
+  public saveDailyRoutine(
+    routine: Omit<DailyRoutineLog, 'updatedAt'>
+  ): DailyRoutineLog {
+    const existing = this.data.dailyRoutines.find(
+      (item) => item.studentId === routine.studentId && item.date === routine.date
+    );
+    const saved: DailyRoutineLog = { ...routine, updatedAt: new Date().toISOString() };
+    if (existing) Object.assign(existing, saved);
+    else this.data.dailyRoutines.push(saved);
+    this.save();
+    return saved;
   }
 
   // Focus Points & Transactions

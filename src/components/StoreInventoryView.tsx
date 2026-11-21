@@ -18,9 +18,6 @@ import {
   Trophy,
   HeartPulse,
   Compass,
-  ArrowRight,
-  Shield,
-  Layers,
 } from 'lucide-react';
 import { StoreProduct, InventoryItem, Student, RarityType } from '../types/index.js';
 import { toPersianDigits, formatPersianDateTime } from '../utils/persianDate.js';
@@ -119,7 +116,6 @@ export const StoreInventoryView: React.FC<Props> = ({
 
   const [products, setProducts] = useState<StoreProduct[]>([]);
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
 
   const [purchasingId, setPurchasingId] = useState<string | null>(null);
   const [operatingItemId, setOperatingItemId] = useState<string | null>(null);
@@ -138,8 +134,6 @@ export const StoreInventoryView: React.FC<Props> = ({
       if (invRes.ok) setInventory(await invRes.json());
     } catch {
       // ignore
-    } finally {
-      setLoading(false);
     }
   };
 

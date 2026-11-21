@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { toPersianDigits } from '../utils/persianDate.js';
-import { Hourglass, Sparkles, CalendarDays } from 'lucide-react';
+import { Hourglass } from 'lucide-react';
 
 interface Props {
   konkurDate: string; // ISO string or date

@@ -6,6 +6,7 @@ import {
   Habit,
   HabitLog,
   FocusPointTransaction,
+  DailyRoutineLog,
 } from '../types/index.js';
 import {
   toPersianDigits,
@@ -24,13 +25,8 @@ import {
   ChevronRight,
   ChevronLeft,
   Sparkles,
-  Layers,
   X,
-  Target,
-  Flame,
   Coffee,
-  HelpCircle,
-  Percent,
   FileDown,
 } from 'lucide-react';
 import { DailyReportPdfModal } from './DailyReportPdfModal.js';
@@ -41,6 +37,7 @@ interface Props {
   reports: SessionReport[];
   habits?: Habit[];
   habitLogs?: HabitLog[];
+  dailyRoutines?: DailyRoutineLog[];
   transactions?: FocusPointTransaction[];
   theme?: 'dark' | 'light';
   isCounselor?: boolean;
@@ -58,9 +55,9 @@ export const PartReportsCalendar: React.FC<Props> = ({
   reports,
   habits = [],
   habitLogs = [],
+  dailyRoutines = [],
   transactions = [],
   theme = 'dark',
-  isCounselor = false,
 }) => {
   const [showPdfModal, setShowPdfModal] = useState<boolean>(false);
   const [selectedPdfDate, setSelectedPdfDate] = useState<string>(() => getTodayISODate());
@@ -916,6 +913,7 @@ export const PartReportsCalendar: React.FC<Props> = ({
         reports={reports}
         habits={habits}
         habitLogs={habitLogs}
+        dailyRoutines={dailyRoutines}
         transactions={transactions}
         initialDate={selectedPdfDate}
         theme={theme}

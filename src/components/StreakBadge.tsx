@@ -1,5 +1,5 @@
 import React from 'react';
-import { Flame, Sparkles, ShieldAlert } from 'lucide-react';
+import { Flame, Sparkles } from 'lucide-react';
 import { toPersianDigits } from '../utils/persianDate.js';
 
 interface Props {

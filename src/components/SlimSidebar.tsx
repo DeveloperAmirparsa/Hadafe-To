@@ -6,13 +6,11 @@ import {
   Award,
   Trophy,
   CalendarRange,
-  CalendarPlus,
   FileCheck2,
   BellRing,
   CheckCircle2,
   Activity,
   Users,
-  Sliders,
   Sun,
   Moon,
   Volume2,
@@ -20,8 +18,6 @@ import {
   LogOut,
   Flame,
   Coins,
-  Sparkles,
-  ChevronRight,
   Shield,
 } from 'lucide-react';
 import { Student } from '../types/index.js';

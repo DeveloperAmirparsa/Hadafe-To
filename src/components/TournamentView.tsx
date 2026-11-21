@@ -7,10 +7,6 @@ import {
   Clock,
   CheckCircle2,
   ShieldCheck,
-  Target,
-  Sparkles,
-  Medal,
-  Award,
   Crown,
 } from 'lucide-react';
 

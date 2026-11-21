@@ -4,7 +4,7 @@ const fs = require('fs');
 const electron = require('electron');
 
 // Type imports for TypeScript type checking
-import type { BrowserWindow as BrowserWindowType, SaveDialogOptions, IpcMainEvent } from 'electron/main';
+import type { BrowserWindow as BrowserWindowType, SaveDialogOptions } from 'electron/main';
 import type { ChildProcess } from 'child_process';
 
 const { app, BrowserWindow, ipcMain, dialog, shell } = electron;

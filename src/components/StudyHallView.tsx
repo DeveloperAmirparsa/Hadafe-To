@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Radio,
-  Clock,
   Flame,
   Award,
   LogOut,
@@ -9,9 +8,7 @@ import {
   Sparkles,
   BookOpen,
   ArrowRight,
-  ShieldCheck,
   Activity,
-  Zap,
 } from 'lucide-react';
 import { PlanTask, Student, StudyHallPresence } from '../types/index.js';
 import { toPersianDigits } from '../utils/persianDate.js';
@@ -32,7 +29,6 @@ export const StudyHallView: React.FC<Props> = ({
   selectedTask,
   onGoToPlan,
   onCompleteSession,
-  onOpenReportModal,
   theme = 'dark',
 }) => {
   const isCounselor = role === 'COUNSELOR';
@@ -40,7 +36,6 @@ export const StudyHallView: React.FC<Props> = ({
   const [isInHall, setIsInHall] = useState(false);
   const [isEnteringMotion, setIsEnteringMotion] = useState(false);
   const [presenceList, setPresenceList] = useState<StudyHallPresence[]>([]);
-  const [myPresence, setMyPresence] = useState<StudyHallPresence | null>(null);
   const [liveSeconds, setLiveSeconds] = useState(0);
 
   const heartbeatIntervalRef = useRef<number | null>(null);
@@ -54,10 +49,6 @@ export const StudyHallView: React.FC<Props> = ({
       if (res.ok) {
         const data: StudyHallPresence[] = await res.json();
         setPresenceList(data);
-        if (student) {
-          const current = data.find((p) => p.studentId === student.id);
-          if (current) setMyPresence(current);
-        }
       }
     } catch {
       // ignore
@@ -87,11 +78,9 @@ export const StudyHallView: React.FC<Props> = ({
       });
 
       if (res.ok) {
-        const data = await res.json();
         setTimeout(() => {
           setIsEnteringMotion(false);
           setIsInHall(true);
-          setMyPresence(data.presence);
           setLiveSeconds(0);
           fetchPresence();
         }, 900);
@@ -109,11 +98,7 @@ export const StudyHallView: React.FC<Props> = ({
       // Periodic server heartbeat every 20 seconds
       heartbeatIntervalRef.current = window.setInterval(async () => {
         try {
-          const res = await fetch('/api/study-hall/heartbeat', { method: 'POST' });
-          if (res.ok) {
-            const data = await res.json();
-            if (data.presence) setMyPresence(data.presence);
-          }
+          await fetch('/api/study-hall/heartbeat', { method: 'POST' });
         } catch {
           // ignore
         }
@@ -139,7 +124,6 @@ export const StudyHallView: React.FC<Props> = ({
       // ignore
     } finally {
       setIsInHall(false);
-      setMyPresence(null);
       setLiveSeconds(0);
       fetchPresence();
     }

@@ -3,12 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { SlimSidebar } from './components/SlimSidebar.js';
 import { DailyPlanView } from './components/DailyPlanView.js';
 import { TimerView } from './components/TimerView.js';
 import { HabitsView } from './components/HabitsView.js';
-import { RewardsStoreView } from './components/RewardsStoreView.js';
 import { StoreInventoryView } from './components/StoreInventoryView.js';
 import { AchievementsView } from './components/AchievementsView.js';
 import { StudyHallView } from './components/StudyHallView.js';
@@ -30,14 +29,13 @@ import {
   Habit,
   HabitLog,
   Reward,
-  StudentRewardClaim,
+  DailyRoutineLog,
   FocusPointTransaction,
   SystemSettings,
   TournamentLeaderboardItem,
   StudentGoal,
 } from './types/index.js';
 import { getTodayISODate } from './utils/persianDate.js';
-import { soundManager } from './utils/audio.js';
 
 export default function App() {
   // Theme state: dark / light
@@ -77,8 +75,8 @@ export default function App() {
   const [sessionReports, setSessionReports] = useState<SessionReport[]>([]);
   const [habits, setHabits] = useState<Habit[]>([]);
   const [habitLogs, setHabitLogs] = useState<HabitLog[]>([]);
+  const [dailyRoutines, setDailyRoutines] = useState<DailyRoutineLog[]>([]);
   const [rewards, setRewards] = useState<Reward[]>([]);
-  const [rewardClaims, setRewardClaims] = useState<StudentRewardClaim[]>([]);
   const [transactions, setTransactions] = useState<FocusPointTransaction[]>([]);
   const [settings, setSettings] = useState<SystemSettings>({
     testPercentageFormula: '((correct - (wrong / 3)) / total) * 100',
@@ -149,7 +147,6 @@ export default function App() {
     if (!isAuthenticated) return;
 
     try {
-      const today = getTodayISODate();
       const headers: Record<string, string> = {};
 
       const [studentsRes, habitsRes, rewardsRes, settingsRes, tournamentRes] = await Promise.all([
@@ -188,24 +185,28 @@ export default function App() {
       // Students only receive their own current-day tasks.
       const targetStudentId = currentStudent?.id;
       if (role === 'COUNSELOR') {
-        const [tasksRes, reportsRes, txRes] = await Promise.all([
+        const [tasksRes, reportsRes, txRes, habitLogsRes, routinesRes] = await Promise.all([
           fetch('/api/tasks', { headers }),
           fetch('/api/reports', { headers }),
           fetch('/api/transactions', { headers }),
+          fetch('/api/habits/logs', { headers }),
+          fetch('/api/daily-routines', { headers }),
         ]);
 
         if (tasksRes.ok) setTasks(await tasksRes.json());
         if (reportsRes.ok) setSessionReports(await reportsRes.json());
         if (txRes.ok) setTransactions(await txRes.json());
+        if (habitLogsRes.ok) setHabitLogs(await habitLogsRes.json());
+        if (routinesRes.ok) setDailyRoutines(await routinesRes.json());
       } else if (targetStudentId) {
-        const [tasksRes, reportsRes, habitLogsRes, claimsRes, txRes] = await Promise.all([
+        const [tasksRes, reportsRes, habitLogsRes, txRes, routinesRes] = await Promise.all([
           // Load the complete task history for the student. Individual views
           // (daily plan/reports/diagnostics) apply their own date filters.
           fetch(`/api/tasks?studentId=${targetStudentId}`, { headers }),
           fetch(`/api/reports?studentId=${targetStudentId}`, { headers }),
           fetch(`/api/habits/logs?studentId=${targetStudentId}`, { headers }),
-          fetch(`/api/rewards/claims?studentId=${targetStudentId}`, { headers }),
           fetch(`/api/transactions?studentId=${targetStudentId}`, { headers }),
+          fetch(`/api/daily-routines?studentId=${targetStudentId}`, { headers }),
         ]);
 
         if (tasksRes.ok) {
@@ -224,8 +225,8 @@ export default function App() {
         }
         if (reportsRes.ok) setSessionReports(await reportsRes.json());
         if (habitLogsRes.ok) setHabitLogs(await habitLogsRes.json());
-        if (claimsRes.ok) setRewardClaims(await claimsRes.json());
         if (txRes.ok) setTransactions(await txRes.json());
+        if (routinesRes.ok) setDailyRoutines(await routinesRes.json());
       }
     } catch (e) {
       console.error('Error fetching data:', e);
@@ -292,6 +293,7 @@ export default function App() {
     testsCount: number;
     testResult?: any;
     reflectionNote: string;
+    actualDurationMinutes?: number;
   }) => {
     if (!currentStudent) return;
 
@@ -313,7 +315,7 @@ export default function App() {
         ...reportData,
         studentId: currentStudent.id,
         date: existingTask?.date || getTodayISODate(),
-        actualDurationMinutes: pendingReportActualDurationMinutes,
+        actualDurationMinutes: reportData.actualDurationMinutes ?? pendingReportActualDurationMinutes,
       }),
     });
 
@@ -354,6 +356,21 @@ export default function App() {
       }
       await fetchAllData();
     }
+  };
+
+  const handleSaveDailyRoutine = async (routine: Omit<DailyRoutineLog, 'studentId' | 'updatedAt'>) => {
+    if (!currentStudent) return;
+    const res = await fetch('/api/daily-routines', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(routine),
+    });
+    if (!res.ok) throw new Error('ثبت اطلاعات روزانه ناموفق بود');
+    const saved: DailyRoutineLog = await res.json();
+    setDailyRoutines((previous) => [
+      ...previous.filter((item) => item.date !== saved.date || item.studentId !== saved.studentId),
+      saved,
+    ]);
   };
 
   // Reorder today's tasks with optimistic UI + server reconciliation.
@@ -407,30 +424,6 @@ export default function App() {
       console.error('Error reordering tasks:', error);
       setTasks(previousTasks);
     }
-  };
-
-  // Redeem Reward in Store
-  const handleClaimReward = async (rewardId: string): Promise<boolean> => {
-    if (!currentStudent) return false;
-
-    const res = await fetch('/api/rewards/claim', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        studentId: currentStudent.id,
-        rewardId,
-      }),
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      if (data.student) {
-        setCurrentStudent(data.student);
-      }
-      await fetchAllData();
-      return true;
-    }
-    return false;
   };
 
   // Update Student Goals visibility
@@ -500,7 +493,7 @@ export default function App() {
       setTasks([]);
       setSessionReports([]);
       setHabitLogs([]);
-      setRewardClaims([]);
+      setDailyRoutines([]);
       setTransactions([]);
     }
   };
@@ -585,6 +578,8 @@ export default function App() {
             tasks={tasks}
             reports={sessionReports}
             habits={habits}
+            habitLogs={habitLogs}
+            dailyRoutines={dailyRoutines}
             rewards={rewards}
             transactions={transactions}
             settings={settings}
@@ -657,6 +652,7 @@ export default function App() {
                 reports={sessionReports}
                 habits={habits}
                 habitLogs={habitLogs}
+                dailyRoutines={dailyRoutines}
                 transactions={transactions}
                 theme={theme}
               />
@@ -679,6 +675,8 @@ export default function App() {
                 habits={habits}
                 habitLogs={habitLogs}
                 onToggleHabit={handleToggleHabit}
+                dailyRoutines={dailyRoutines.filter((routine) => routine.studentId === currentStudent?.id)}
+                onSaveDailyRoutine={handleSaveDailyRoutine}
                 theme={theme}
               />
             )}
