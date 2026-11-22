@@ -1,0 +1,353 @@
+{
+  "notes": [],
+  "tasks": [],
+  "badges": [
+    {
+      "id": "badge_1",
+      "icon": "Target",
+      "name": "نشان تمرکز عمیق",
+      "rarity": "معمولی",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "ثبت پارت‌های متوالی با شاخص تمرکز حداکثری"
+    },
+    {
+      "id": "badge_2",
+      "icon": "Activity",
+      "name": "نشان ریتم پایدار",
+      "rarity": "معمولی",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "حفظ استمرار منظم مطالعه در تمام ایام هفته"
+    },
+    {
+      "id": "badge_3",
+      "icon": "Sunrise",
+      "name": "نشان سحرخیز کنکور",
+      "rarity": "کمیاب",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "شروع اولین پارت درسی رأس ساعت ۶ صبح"
+    },
+    {
+      "id": "badge_4",
+      "icon": "Flame",
+      "name": "نشان اراده پولادین",
+      "rarity": "حماسی",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "دستیابی به استمرار بی‌وقفه بالای ۲۰ روز در برنامه رسمی"
+    },
+    {
+      "id": "badge_5",
+      "icon": "Zap",
+      "name": "نشان نابغه آزمون",
+      "rarity": "افسانه‌ای",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "کسب درصد بالای ۸۰٪ در آزمون‌های دشوار مفهومی"
+    },
+    {
+      "id": "badge_6",
+      "icon": "Trophy",
+      "name": "نشان فاتح کنکور",
+      "rarity": "اسطوره‌ای",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "پایداری خارق‌العاده و رتبه برتر در جدول تورنمنت کشوری"
+    },
+    {
+      "id": "badge_c_nabz",
+      "icon": "HeartPulse",
+      "name": "نشان نبض برتر",
+      "rarity": "اسطوره‌ای",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "بالاترین نشان افتخار مشاوره برای نظم و رشد جهشی بالینی در مطالعه",
+      "isCounselorOnly": true
+    },
+    {
+      "id": "badge_c_masir",
+      "icon": "Compass",
+      "name": "نشان مسیر طلایی",
+      "rarity": "افسانه‌ای",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "نشان ویژه وفاداری بی‌نقص به نقشه راه راهبردی و استراتژی مشاوره",
+      "isCounselorOnly": true
+    },
+    {
+      "id": "badge_c_mohr",
+      "icon": "Award",
+      "name": "نشان مهر مشاور",
+      "rarity": "حماسی",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "تاییدیه انحصاری استاد مشاور به پاس اراده پولادین و اخلاق حرفه‌ای تحصیلی",
+      "isCounselorOnly": true
+    }
+  ],
+  "habits": [],
+  "titles": [
+    {
+      "id": "title_1",
+      "cost": 250,
+      "title": "پیشگام",
+      "rarity": "معمولی",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "دانش‌آموزی که پیشتاز اجرای برنامه است"
+    },
+    {
+      "id": "title_2",
+      "cost": 300,
+      "title": "پژوهشگر",
+      "rarity": "معمولی",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "دقت در تحلیل موشکافانه پاسخنامه آزمون‌ها"
+    },
+    {
+      "id": "title_3",
+      "cost": 600,
+      "title": "محور تمرکز",
+      "rarity": "کمیاب",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "توانایی حفظ سکوت و تمرکز مطلق در سالن مطالعه"
+    },
+    {
+      "id": "title_4",
+      "cost": 1100,
+      "title": "فرمانده مطالعه",
+      "rarity": "حماسی",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "تسلط بی‌چون‌وچرا بر حجم بالای مباحث کنکور"
+    },
+    {
+      "id": "title_5",
+      "cost": 1800,
+      "title": "نابغه",
+      "rarity": "افسانه‌ای",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "استعداد درخشان با رویکرد علمی و استراتژیک"
+    },
+    {
+      "id": "title_6",
+      "cost": 3000,
+      "title": "اسطوره‌ای",
+      "rarity": "اسطوره‌ای",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "عنوان والامرتبه برگزیدگان رتبه‌های تک‌رقمی"
+    }
+  ],
+  "rewards": [],
+  "settings": {
+    "konkurDate": "2027-04-23T08:00:00.000Z",
+    "diagnosticWeights": {
+      "focus": 0.05,
+      "tests": 0.25,
+      "habits": 0.1,
+      "streak": 0.15,
+      "studyHours": 0.25,
+      "planCompletion": 0.2
+    },
+    "testPercentageFormula": "((correct - (wrong / 3)) / total) * 100"
+  },
+  "students": [],
+  "habitLogs": [],
+  "inventory": [],
+  "rewardClaims": [],
+  "transactions": [],
+  "dailyRoutines": [],
+  "storeProducts": [
+    {
+      "id": "sp_b1",
+      "cost": 200,
+      "icon": "Target",
+      "title": "نشان تمرکز عمیق",
+      "active": true,
+      "rarity": "معمولی",
+      "badgeId": "badge_1",
+      "category": "BADGE",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "نشان دیجیتال تمرکز بالا در پارت‌ها",
+      "isConsumable": false
+    },
+    {
+      "id": "sp_b2",
+      "cost": 350,
+      "icon": "Activity",
+      "title": "نشان ریتم پایدار",
+      "active": true,
+      "rarity": "معمولی",
+      "badgeId": "badge_2",
+      "category": "BADGE",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "نشان حفظ استمرار هفتگی",
+      "isConsumable": false
+    },
+    {
+      "id": "sp_b3",
+      "cost": 500,
+      "icon": "Sunrise",
+      "title": "نشان سحرخیز کنکور",
+      "active": true,
+      "rarity": "کمیاب",
+      "badgeId": "badge_3",
+      "category": "BADGE",
+      "featured": true,
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "نشان بیداری رأس ساعت ۶ صبح",
+      "isConsumable": false
+    },
+    {
+      "id": "sp_b4",
+      "cost": 850,
+      "icon": "Flame",
+      "title": "نشان اراده پولادین",
+      "active": true,
+      "rarity": "حماسی",
+      "badgeId": "badge_4",
+      "category": "BADGE",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "نشان استمرار بالای ۲۰ روز",
+      "isConsumable": false
+    },
+    {
+      "id": "sp_b5",
+      "cost": 1200,
+      "icon": "Zap",
+      "title": "نشان نابغه آزمون",
+      "active": true,
+      "rarity": "افسانه‌ای",
+      "badgeId": "badge_5",
+      "category": "BADGE",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "نشان تراز درخشان در آزمون‌ها",
+      "isConsumable": false
+    },
+    {
+      "id": "sp_b6",
+      "cost": 2000,
+      "icon": "Trophy",
+      "title": "نشان فاتح کنکور",
+      "active": true,
+      "rarity": "اسطوره‌ای",
+      "badgeId": "badge_6",
+      "category": "BADGE",
+      "featured": true,
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "نشان زرین رتبه برتر",
+      "isConsumable": false
+    },
+    {
+      "id": "sp_t1",
+      "cost": 250,
+      "icon": "Tag",
+      "title": "عنوان «پیشگام»",
+      "active": true,
+      "rarity": "معمولی",
+      "titleId": "title_1",
+      "category": "TITLE",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "عنوان رسمی در کنار نام کاربری در سالن مطالعه",
+      "isConsumable": false
+    },
+    {
+      "id": "sp_t2",
+      "cost": 300,
+      "icon": "Tag",
+      "title": "عنوان «پژوهشگر»",
+      "active": true,
+      "rarity": "معمولی",
+      "titleId": "title_2",
+      "category": "TITLE",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "عنوان موشکافی و دقت تحلیلی",
+      "isConsumable": false
+    },
+    {
+      "id": "sp_t3",
+      "cost": 600,
+      "icon": "Tag",
+      "title": "عنوان «محور تمرکز»",
+      "active": true,
+      "rarity": "کمیاب",
+      "titleId": "title_3",
+      "category": "TITLE",
+      "featured": true,
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "عنوان پرستیژ در سالن مطالعه",
+      "isConsumable": false
+    },
+    {
+      "id": "sp_t4",
+      "cost": 1100,
+      "icon": "Tag",
+      "title": "عنوان «فرمانده مطالعه»",
+      "active": true,
+      "rarity": "حماسی",
+      "titleId": "title_4",
+      "category": "TITLE",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "عنوان افتخاری تسلط بر برنامه",
+      "isConsumable": false
+    },
+    {
+      "id": "sp_t5",
+      "cost": 1800,
+      "icon": "Tag",
+      "title": "عنوان «نابغه»",
+      "active": true,
+      "rarity": "افسانه‌ای",
+      "titleId": "title_5",
+      "category": "TITLE",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "عنوان طلایی دانشجویان ممتاز",
+      "isConsumable": false
+    },
+    {
+      "id": "sp_t6",
+      "cost": 3000,
+      "icon": "Crown",
+      "title": "عنوان «اسطوره‌ای»",
+      "active": true,
+      "rarity": "اسطوره‌ای",
+      "titleId": "title_6",
+      "category": "TITLE",
+      "featured": true,
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "والاترین عنوان سامانه هدف تو",
+      "isConsumable": false
+    },
+    {
+      "id": "sp_c1",
+      "cost": 150,
+      "icon": "Coffee",
+      "title": "۳۰ دقیقه استراحت آزاد",
+      "active": true,
+      "rarity": "معمولی",
+      "category": "CONSUMABLE",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "یک پارت استراحت بدون ثبت در کاستی‌های برنامه هفتگی",
+      "isConsumable": true
+    },
+    {
+      "id": "sp_c2",
+      "cost": 300,
+      "icon": "Gamepad2",
+      "title": "یک ساعت تفریح دلخواه",
+      "active": true,
+      "rarity": "کمیاب",
+      "category": "CONSUMABLE",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "مجوز استراحت مازاد در پایان هفته با هماهنگی مشاور",
+      "isConsumable": true
+    },
+    {
+      "id": "sp_c_consult",
+      "cost": 5000,
+      "icon": "Sparkles",
+      "title": "یک ماه مشاوره تخصصی رایگان",
+      "active": true,
+      "rarity": "اسطوره‌ای",
+      "category": "SPECIAL",
+      "featured": true,
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "description": "گران‌ترین و ارزشمندترین پاداش سامانه هدف تو شامل ۴ جلسه تحلیل اختصاصی و برنامه‌ریزی فردی",
+      "isConsumable": true,
+      "isFreeConsultingMonth": true
+    }
+  ],
+  "sessionReports": [],
+  "counselorBadgeGrants": []
+}

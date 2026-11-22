@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, User, Sun, Moon, ArrowLeft } from 'lucide-react';
 import { FooterBar } from './FooterBar.js';
+import { InstallAppButton } from './InstallAppButton.js';
 
 interface Props {
   onLogin: (username: string, pass: string) => Promise<boolean>;
@@ -60,18 +61,21 @@ export const LoginScreen: React.FC<Props> = ({
           </div>
         </div>
 
-        <button
-          onClick={onToggleTheme}
-          className={`p-2.5 rounded-2xl transition-all border shrink-0 ${
-            theme === 'dark'
-              ? 'bg-slate-900/80 hover:bg-slate-800 border-white/10 text-slate-300'
-              : 'bg-white/80 hover:bg-slate-100 border-slate-200 text-slate-700'
-          }`}
-          title={theme === 'dark' ? 'حالت روشن' : 'حالت تیره'}
-          aria-label="تغییر تم"
-        >
-          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <InstallAppButton theme={theme} />
+          <button
+            onClick={onToggleTheme}
+            className={`p-2.5 rounded-2xl transition-all border shrink-0 ${
+              theme === 'dark'
+                ? 'bg-slate-900/80 hover:bg-slate-800 border-white/10 text-slate-300'
+                : 'bg-white/80 hover:bg-slate-100 border-slate-200 text-slate-700'
+            }`}
+            title={theme === 'dark' ? 'حالت روشن' : 'حالت تیره'}
+            aria-label="تغییر تم"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+        </div>
       </header>
 
       {/* Main Glass Card Form Container */}

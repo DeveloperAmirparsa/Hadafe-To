@@ -23,6 +23,7 @@ import {
 import { Student } from '../types/index.js';
 import { soundManager } from '../utils/audio.js';
 import { toPersianDigits } from '../utils/persianDate.js';
+import { InstallAppButton } from './InstallAppButton.js';
 
 interface Props {
   role: 'COUNSELOR' | 'STUDENT';
@@ -279,6 +280,7 @@ export const SlimSidebar: React.FC<Props> = ({
               isExpanded ? 'justify-around gap-1' : 'flex-col gap-1.5'
             }`}
           >
+            <InstallAppButton theme={theme} compact />
             <button
               onClick={onToggleTheme}
               className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/5 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
@@ -347,6 +349,7 @@ export const SlimSidebar: React.FC<Props> = ({
           >
             {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-400" />}
           </button>
+          <InstallAppButton theme={theme} compact />
           <button
             onClick={onLogout}
             className="p-2 rounded-xl text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer transition-colors"
